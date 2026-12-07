@@ -30,7 +30,7 @@ public class CustomUserDetailService implements UserDetailsService {
         List<GrantedAuthority> authorities = List.of(
                 new SimpleGrantedAuthority("ROLE_" + users.getRole())
         );
-        CustomUserDetails customUserDetails = new CustomUserDetails(users.getId(), users.getUsername(),users.getPassword(),authorities);
+        CustomUserDetails customUserDetails = new CustomUserDetails(users.getId(), users.getEmail(), users.getPassword(), authorities);
         return customUserDetails;
 
     }

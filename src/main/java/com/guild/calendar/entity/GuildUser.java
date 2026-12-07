@@ -11,7 +11,8 @@ import lombok.Setter;
 import lombok.ToString;
 
 @Entity
-@Setter @Getter @ToString
+@Setter @Getter
+@ToString(exclude = {"guild"})
 public class GuildUser {
 	
 	@Id @GeneratedValue(strategy = GenerationType.AUTO)

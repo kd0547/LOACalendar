@@ -11,7 +11,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Entity
-@ToString @Getter @Setter
+@Getter @Setter
+@ToString(exclude = {"guildUsers", "users"})
 public class Guild {
 
 	@Id @GeneratedValue(strategy = GenerationType.AUTO)

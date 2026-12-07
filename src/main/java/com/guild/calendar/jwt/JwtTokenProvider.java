@@ -1,7 +1,7 @@
 package com.guild.calendar.jwt;
 
-import com.guild.calendar.dto.MemberDto;
 import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.JwtBuilder;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;
 import io.jsonwebtoken.io.Decoders;
@@ -15,7 +15,7 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.stereotype.Component;
 
 import java.security.Key;
-import java.util.Collection;
+import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -32,30 +32,45 @@ public class JwtTokenProvider {
     }
 
     public String generateToken(Authentication authentication) {
-        String email= authentication.getName();
-        Collection<? extends GrantedAuthority> roles = authentication.getAuthorities();
+        String email = authentication.getName();
+        List<String> roles = authentication.getAuthorities().stream()
+                .map(GrantedAuthority::getAuthority)
+                .collect(Collectors.toList());
 
-        return Jwts.builder()
+        JwtBuilder builder = Jwts.builder()
                 .setSubject(email)
-                .claim("roles",roles)
+                .claim("roles", roles)
                 .setIssuedAt(new Date())
-                .setExpiration(new Date(System.currentTimeMillis() + 1000 * 60 * 60 * 24))
+                .setExpiration(new Date(System.currentTimeMillis() + 1000 * 60 * 60 * 24));
+
+        if (authentication.getPrincipal() instanceof CustomUserDetails customUserDetails) {
+            builder.claim("userId", customUserDetails.getId());
+        }
+
+        return builder
                 .signWith(key, SignatureAlgorithm.HS256)
                 .compact();
     }
 
     public Authentication getAuthentication(String token) {
-        Claims claims= Jwts.parserBuilder()
+        Claims claims = Jwts.parserBuilder()
                 .setSigningKey(key)
                 .build()
                 .parseClaimsJws(token)
                 .getBody();
         String email = claims.getSubject();
-        List<String> roles = claims.get("roles",List.class);
-        List<GrantedAuthority> authorities = roles.stream()
-                .map(SimpleGrantedAuthority::new)
-                .collect(Collectors.toList());
-        return new UsernamePasswordAuthenticationToken(email,null,authorities);
+        Number userIdNumber = claims.get("userId", Number.class);
+        Long userId = userIdNumber != null ? userIdNumber.longValue() : null;
+
+        List<?> rawRoles = claims.get("roles", List.class);
+        List<GrantedAuthority> authorities = rawRoles == null
+                ? Collections.emptyList()
+                : rawRoles.stream()
+                        .map(role -> new SimpleGrantedAuthority(String.valueOf(role)))
+                        .collect(Collectors.toList());
+
+        CustomUserDetails principal = new CustomUserDetails(userId, email, "", authorities);
+        return new UsernamePasswordAuthenticationToken(principal, null, authorities);
     }
 
     public boolean validateToken(String token) {

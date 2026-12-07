@@ -8,10 +8,10 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.security.Principal;
 import java.util.List;
 
 @RequiredArgsConstructor
@@ -32,7 +32,7 @@ public class CalendarController {
 
 
     @PostMapping("/create")
-    public ResponseEntity<?>createCalendar(Authentication authentication, CalendarsDto calendarsDto) {
+    public ResponseEntity<?> createCalendar(Authentication authentication, @RequestBody CalendarsDto calendarsDto) {
         CustomUserDetails customUserDetails = (CustomUserDetails) authentication.getPrincipal();
         Long userId = customUserDetails.getId();
 

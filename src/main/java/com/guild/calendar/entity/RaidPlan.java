@@ -17,7 +17,8 @@ import lombok.Setter;
 import lombok.ToString;
 
 @Entity
-@ToString @Getter @Setter
+@Getter @Setter
+@ToString(exclude = {"calendar", "raidPlanDetails", "users"})
 public class RaidPlan {
 	@Id @GeneratedValue(strategy = GenerationType.AUTO)
 	private Long id;

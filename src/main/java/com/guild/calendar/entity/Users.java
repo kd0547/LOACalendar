@@ -13,7 +13,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Entity
-@Getter @Setter @ToString
+@Getter @Setter
+@ToString(exclude = {"calendars", "guilds", "discodeInfos", "password"})
 public class Users {
 	
 	@Id

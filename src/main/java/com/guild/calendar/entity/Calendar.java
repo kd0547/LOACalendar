@@ -11,10 +11,13 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Entity
-@Getter @Setter @ToString
+@Getter
+@Setter
+@ToString(exclude = { "users", "raidPlans" })
 public class Calendar {
 
-	@Id @GeneratedValue(strategy = GenerationType.AUTO)
+	@Id
+	@GeneratedValue(strategy = GenerationType.AUTO)
 	private Long id;
 
 	@Column(nullable = false)
@@ -26,16 +29,15 @@ public class Calendar {
 	@JoinColumn(name = "users_id")
 	private Users users;
 
-	@OneToMany(mappedBy = "calendar",fetch = FetchType.LAZY)
+	@OneToMany(mappedBy = "calendar", fetch = FetchType.LAZY)
 	private List<RaidPlan> raidPlans = new ArrayList<>();
 
-	public static Calendar createCalendar(Long userId, CalendarsDto calendarsDto) {
+	public static Calendar createCalendar(Users users, CalendarsDto calendarsDto) {
 		Calendar calendar = new Calendar();
 		calendar.setSubject(calendarsDto.getSubject());
 		calendar.setDescription(calendarsDto.getDescription());
-		calendar.setUsers(new Users(userId));
+		calendar.setUsers(users);
 
 		return calendar;
 	}
 }
-
